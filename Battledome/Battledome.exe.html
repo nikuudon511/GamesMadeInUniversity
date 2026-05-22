@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>cl18report</title>
+    <style>
+        #gamecanvas {
+            border: 1px solid;
+            z-index: 1;
+            background: #2b2b2b;
+            display: block;
+            margin: 0 auto;
+        }
+
+        #startcanvas {
+            border: 1px solid;
+            z-index: 1;
+            background: #9c9b8a;
+            display: block;
+            margin: 0 auto;
+        }
+
+        #menucanvas {
+            border: 1px solid;
+            z-index: 1;
+            background: #9c9b8a;
+            display: block;
+            margin: 0 auto;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="screen"></div>
+    <script>
+        document.getElementById('screen').innerHTML = '<canvas id="startcanvas" width="600" height="600"></canvas>';
+        var canvas = document.getElementById('startcanvas');
+        const ctx = canvas.getContext('2d');
+        var playlist = [
+            'pokemon.mp3',
+            'pokemon2.mp3',
+            'pokemon3.mp3',
+            'pokemon4.mp3',
+            'pokemon5.mp3',
+        ]
+        var audio = document.createElement('audio');
+        document.body.appendChild(audio);
+        const doraemonMusic = new Audio('nc64483.wav');
+        const goalMusic1 = new Audio('nc64487.wav');
+        const clickMusic1 = new Audio('battledome!.mp3');
+        const clickMusic2 = new Audio('nc64484.wav');
+        const bgm2 = new Audio('battlebgm.mp3');
+        const bgm1 = new Audio('tyotyoexciting.mp3');
+        const bgm3 = new Audio('3d eye.mp3');
+        const goodresultMusic1 = new Audio('syouri.mp3');
+        const goodresultMusic2 = new Audio('ballwoaitenogoalnigoalnishoot.mp3');
+        const goodresultMusic3 = new Audio('ballwoaitenogoalnigoalnishoot2.mp3');
+        const badresultMusic = new Audio('zannnenn.mp3');
+        const R = 8;
+            const paddleHeight = 10;
+            const paddleWidth = 75;
+            let paddlefX = canvas.width / 2 - 90;
+            let paddleY = canvas.height - paddleHeight - 30;
+            let paddlejX = canvas.width / 2 + 90;
+            let paddlecY = paddleHeight + 30;
+            var rightPressed = false;
+            var leftPressed = false;
+            let thetaf = 0;
+            let thetaj = Math.PI;
+            let thetacf = 0;
+            let thetacj = Math.PI;
+            let wallWidth = paddlefX;
+            let wallHeight = paddleHeight + 30;
+            const T = 1 / 30;
+            const X_0 = 250;
+            const Y_0 = 300;
+            let x = X_0;
+            let y = Y_0;
+            let t = 0;
+            let vx = 0;
+            let vy = 0;
+            let E = 0.5;
+            let _E = 1.5;
+            let μ = 0.8;
+            const G = 980;        
+        var background = new Image();
+        background.src = "10206601i.png";
+        background.onload = function () {
+            ctx.drawImage(background, 0, 0, canvas.width, background.height * canvas.width / background.width);
+            ctx.font = '60px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = "#FFF";
+            ctx.fillText('CLICK TO START', canvas.width / 2, canvas.height / 2);
+        }
+        let mouse = {
+            'x': 0,
+            'y': 0,
+            'clicked': false
+        };
+        canvas.addEventListener('mousemove', mousemoveHandler);
+        function mousemoveHandler(e) {
+            mouse.x = e.offsetX;
+            mouse.y = e.offsetY;
+        }
+        canvas.addEventListener('click', clickHandler);
+        function clickHandler() {
+            mouse.clicked = true;
+            clickMusic1.play();
+            window.setTimeout(menu, 1500);
+        }
+        function menu() {
+            document.getElementById('screen').innerHTML = '<canvas id="menucanvas" width="600" height="600"></canvas>';
+            var canvas = document.getElementById('menucanvas');
+            const ctx = canvas.getContext('2d');
+            audio.src = playlist[Math.floor(Math.random() * 5)];
+            audio.play();
+            var index = 0;
+            audio.addEventListener('ended', function () {
+                index++;
+                if (index < playlist.length) {
+                    audio.src = playlist[index];
+                    audio.play();
+                } else {
+                    audio.src = playlist[0];
+                    audio.play();
+                    index = 0;
+                }
+            });
+            background.src = "logo.png";
+            var ookido = new Image();
+            ookido.src = "00000191_02_4.png"
+            ookido.onload = function () {
+                ctx.drawImage(ookido, 150, 30, 300, 250);
+                ctx.drawImage(background, 50, canvas.height / 2, canvas.width / 4, canvas.height / 4);
+                ctx.drawImage(background, 228, canvas.height / 2, canvas.width / 4, canvas.height / 4);
+                ctx.drawImage(background, 403, canvas.height / 2, canvas.width / 4, canvas.height / 4);
+                ctx.font = "25px monospace";
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillStyle = 'black';
+                ctx.fillText('シングル戦', canvas.width / 5 + 3, canvas.height * 3 / 4 + 15);
+                ctx.fillText('ドラえもん', canvas.width / 2 + 3, canvas.height * 3 / 4 + 15);
+                ctx.fillText('サバイバル', canvas.width * 4 / 5 + 3, canvas.height * 3 / 4 + 15);
+                ctx.font = "10px monospace";
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillStyle = 'white';
+                ctx.fillText('↑ドームをクリックして超エキサイティング‼', canvas.width / 2, canvas.height * 4 / 5 + 15);
+                ctx.font = "25px monospace";
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillStyle = 'white';
+                ctx.fillText('操作: fキー = 左パドル　jキー = 右パドル', canvas.width / 2, canvas.height * 11 / 12);
+            }
+            let mouse = {
+                'x': 0,
+                'y': 0,
+                'clicked': false
+            };
+            canvas.addEventListener('mousemove', mousemoveHandler);
+            function mousemoveHandler(e) {
+                mouse.x = e.offsetX;
+                mouse.y = e.offsetY;
+            }
+            canvas.addEventListener('click', clickHandler);
+            function clickHandler() {
+                mouse.clicked = true;
+                if (mouse.y >= 300 && mouse.y <= canvas.height * 5 / 6) {
+                    if (mouse.x <= canvas.width * 2 / 3 && mouse.x >= canvas.width * 1 / 3) {
+                        audio.pause();
+                        clickMusic2.play();
+                        window.setTimeout(playdoraemon, 3500);
+                    } if (mouse.x <= canvas.width / 3 && mouse.x >= 30) {
+                        audio.pause();
+                        clickMusic1.play();
+                        window.setTimeout(playsingle, 1500);
+                    } if (mouse.x <= 570 && mouse.x >= canvas.width * 2 / 3) {
+                        audio.pause();
+                        clickMusic1.play();
+                        window.setTimeout(playsurvival, 1500);
+                    }
+                }
+            }
+        }
+        function playsingle() {
+            document.getElementById('screen').innerHTML = '<canvas id="gamecanvas" width="600" height="600"></canvas>';
+            var canvas = document.getElementById('gamecanvas');
+            const ctx = canvas.getContext('2d');
+            bgm1.play();
+            bgm1.volume = 0.5;
+
+            document.addEventListener("keydown", keyDownHandler, false);
+            document.addEventListener("keyup", keyUpHandler, false);
+            let balls = [];
+            function ball(x, y, r, vx, vy) {
+                this.x = x;
+                this.y = y;
+                this.r = r;
+                this.vx = vy;
+                this.vy = vy;
+                this.appearance_time = current_time;
+            }
+            function keyDownHandler(e) {
+                if (e.key == "j") {
+                    rightPressed = true;
+                } else if (e.key == "f") {
+                    leftPressed = true;
+                }
+                if (e.code == 'Enter') {
+                    clearInterval(interval_id);
+                    badresultMusic.pause();
+                    goodresultMusic1.pause();
+                    bgm1.pause();
+                    window.setTimeout(menu, 500);
+                }
+            }
+            function keyUpHandler(e) {
+                if (e.key == "j") {
+                    rightPressed = false;
+                } else if (e.key == "f") {
+                    leftPressed = false;
+                }
+            }
+            function drawball() {
+                for (let i = 0; i < balls.length; i++) {
+                    ctx.beginPath();
+                    ctx.fillStyle = "Gold";
+                    ctx.arc(balls[i].x, balls[i].y, balls[i].r, 0, Math.PI * 2);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+            }
+            function drawPaddlef() {
+                ctx.beginPath();
+                ctx.fillStyle = "GreenYellow";
+                ctx.moveTo(paddlefX, paddleY + paddleHeight);
+                ctx.lineTo(paddlefX + paddleWidth * Math.cos(thetaf), paddleY + paddleHeight - paddleWidth * Math.sin(thetaf));
+                ctx.lineTo(paddlefX - paddleHeight * Math.sin(thetaf), paddleY);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+            }
+            function drawPaddlej() {
+                ctx.beginPath();
+                ctx.fillStyle = "GreenYellow";
+                ctx.moveTo(paddlejX, paddleY + paddleHeight);
+                ctx.lineTo(paddlejX + paddleWidth * Math.cos(thetaj), paddleY + paddleHeight - paddleWidth * Math.sin(thetaj));
+                ctx.lineTo(paddlejX + paddleHeight * Math.sin(thetaj), paddleY);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+            }
+            function drawPaddlecf() {
+                ctx.beginPath();
+                ctx.fillStyle = "GreenYellow";
+                ctx.moveTo(paddlefX, paddlecY);
+                ctx.lineTo(paddlefX + paddleWidth * Math.cos(thetacf), paddlecY - paddleWidth * Math.sin(thetacf));
+                ctx.lineTo(paddlefX - paddleHeight * Math.sin(thetacf), paddlecY - paddleHeight * Math.cos(thetacf));
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+            }
+            function drawPaddlecj() {
+                ctx.beginPath();
+                ctx.fillStyle = "GreenYellow";
+                ctx.moveTo(paddlejX, paddlecY);
+                ctx.lineTo(paddlejX + paddleWidth * Math.cos(thetacj), paddlecY - paddleWidth * Math.sin(thetacj));
+                ctx.lineTo(paddlejX + paddleHeight * Math.sin(thetacj), paddlecY + paddleHeight * Math.cos(thetacj));
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+            }
+            function drawWall() {
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.lineTo(wallWidth, 0);
+                ctx.lineTo(wallWidth, wallHeight);
+                ctx.lineTo(0, 250);
+                ctx.strokeStyle = "black";
+                ctx.lineWidth = 3;
+                ctx.stroke();
+                ctx.closePath();
+                ctx.beginPath();
+                ctx.moveTo(canvas.width, 0);
+                ctx.lineTo(canvas.width - wallWidth, 0);
+                ctx.lineTo(canvas.width - wallWidth, wallHeight);
+                ctx.lineTo(canvas.width, 250);
+                ctx.strokeStyle = "black";
+                ctx.lineWidth = 3;
+                ctx.stroke();
+                ctx.closePath();
+                ctx.beginPath();
+                ctx.moveTo(canvas.width, canvas.height);
+                ctx.lineTo(canvas.width - wallWidth, canvas.height);
+                ctx.lineTo(canvas.width - wallWidth, canvas.height - wallHeight);
+                ctx.lineTo(canvas.width, 350);
+                ctx.strokeStyle = "black";
+                ctx.lineWidth = 3;
+                ctx.stroke();
+                ctx.closePath();
+                ctx.beginPath();
+                ctx.moveTo(0, canvas.height);
+                ctx.lineTo(wallWidth, canvas.height);
+                ctx.lineTo(wallWidth, canvas.height - wallHeight);
+                ctx.lineTo(0, 350);
+                ctx.strokeStyle = "black";
+                ctx.lineWidth = 3;
+                ctx.stroke();
+                ctx.closePath();
+            }
+            function draw() {
+                for (let i = 0; i < balls.length; i++) {
+                    balls[i].x += balls[i].vx * T;
+                    if (balls[i].y >= 300) {     //重力を反転
+                        balls[i].y += balls[i].vy * T + 1 / 2 * G * T * T;
+                        balls[i].vy += G * T;
+                    } if (balls[i].y < R) {
+                        balls.splice(i, 1);
+                        point = point + 10;
+                        goalMusic1.pause();
+                        goalMusic1.play();
+                    } else if (balls[i].y < 300) {
+                        balls[i].y += balls[i].vy * T + 1 / 2 * -G * T * T;
+                        balls[i].vy += -G * T;
+                    } if (balls[i].y < paddlecY && balls[i].x > wallWidth && balls[i].x < paddleWidth + wallWidth) {
+                        balls[i].y = paddlecY + R;
+                        balls[i].vx += 25;
+                        balls[i].vy = -E * balls[i].vy;
+                        if (balls[i].y < 40 + balls[i].x - wallWidth + R) {
+                            balls[i].y = 40 + balls[i].x - wallWidth + R;
+                            balls[i].vy = _E * balls[i].vy;
+                        }
+                    } if (balls[i].y < paddlecY && balls[i].x < canvas.width - wallWidth && balls[i].x > canvas.width - paddleWidth - wallWidth) {
+                        balls[i].y = paddlecY + R;
+                        balls[i].vx -= 25;
+                        balls[i].vy = -E * balls[i].vy;
+                        if (balls[i].y < 40 - balls[i].x + canvas.width - wallWidth + R) {
+                            balls[i].y = 40 - balls[i].x + canvas.width - wallWidth + R;
+                            balls[i].vy = _E * balls[i].vy;
+                        }
+                    } if (balls[i].y + R >= canvas.height) {
+                        balls.splice(i, 1);
+                        point = point - 10;
+                    } if (balls[i].x + R >= canvas.width) {
+                        balls[i].x = canvas.width - R;
+                        balls[i].vx = -balls[i].vx;
+                    } if (balls[i].x - R <= 0) {
+                        balls[i].x = R;
+                        balls[i].vx = -balls[i].vx;
+                    } if (balls[i].y > 350 + balls[i].x - R) {   //四隅の壁の反射
+                        balls[i].y = 350 + balls[i].x - R;
+                        balls[i].vx = E * balls[i].vy;
+                        balls[i].vy = -E * balls[i].vy;
+                    } if (balls[i].y > 350 + canvas.height - balls[i].x - R) {
+                        balls[i].y = 350 + canvas.height - balls[i].x - R;
+                        balls[i].vx = -E * balls[i].vy;
+                        balls[i].vy = -E * balls[i].vy;
+                    } if (balls[i].y < 250 - balls[i].x + R) {
+                        balls[i].y = 250 - balls[i].x + R;
+                        balls[i].vx = -E * balls[i].vy;
+                        balls[i].vy = -E * balls[i].vy;
+                    } if (balls[i].y < 40 + balls[i].x - paddlejX + R) {
+                        balls[i].y = 40 + balls[i].x - paddlejX + R;
+                        balls[i].vx = E * balls[i].vy;
+                        balls[i].vy = -E * balls[i].vy;
+                    } if (leftPressed) {   //パドルの当たり判定、キー押したときのボールの反射など
+                        if (balls[i].y > 560 - balls[i].x + wallWidth - R) {
+                            balls[i].y = 560 - balls[i].x + wallWidth - R;
+                            balls[i].vy = -_E * balls[i].vy;
+                        } thetaf = Math.PI / 4;
+                    } else {
+                        thetaf = 0;
+                        if (balls[i].y > paddleY && balls[i].x > wallWidth && balls[i].x < paddleWidth + wallWidth) {
+                            balls[i].y = paddleY;
+                            balls[i].vx += 25;
+                        }
+                    } if (rightPressed) {
+                        if (balls[i].y > 560 - balls[i].x + wallWidth - R) {
+                            balls[i].y = 560 - balls[i].x + wallWidth - R;
+                            balls[i].vy = -_E * balls[i].vy;
+                        } thetaj = Math.PI * 3 / 4;
+                    } else {
+                        thetaj = Math.PI;
+                        if (balls[i].y > paddleY && balls[i].x < canvas.width - wallWidth && balls[i].x > canvas.width - paddleWidth - wallWidth) {
+                            balls[i].y = paddleY;
+                            balls[i].vx -= 25;
+                            balls[i].vy = -E * balls[i].vy;
+                        }
+                    }
+                    //コンピュータの動き
+                    let cfflipinterval_id = setInterval(flippaddlecf, 4000);
+                    let cfccloseinterval_id = setInterval(closepaddlecf, 5100);
+                    let cjflipinterval_id = setInterval(flippaddlecj, 4000);
+                    let cjccloseinterval_id = setInterval(closepaddlecj, 5100);
+                    function flippaddlecf() {
+                        thetacf = -Math.PI / 4;
+                    }
+                    function closepaddlecf() {
+                        thetacf = 0;
+                    }
+                    function flippaddlecj() {
+                        thetacj = -Math.PI * 3 / 4;
+                    }
+                    function closepaddlecj() {
+                        thetacj = Math.PI;
+                    }
+                }
+            }
+            let current_time = 0;
+            let point = 0;
+            let frame = 0;
+            const TIME_LIMIT = 30;
+
+            function updatecanvas() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                drawball();
+                drawPaddlef();
+                drawPaddlej();
+                drawPaddlecf();
+                drawPaddlecj();
+                drawWall();
+                draw();
+                current_time += T;
+                frame++;
+                if (frame > 10) {
+                    if (Math.random() > 0 && Math.random() <= 0.9) {
+                        frame = 0;
+                        balls.push(new ball(canvas.width / 2, canvas.height / 2 + 16, R, (0.5 - Math.random()) * 2000, (0.7 - Math.random()) * 1200, current_time));
+                    }
+                }
+                ctx.font = '24px sans-serif';
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'top';
+                ctx.fillStyle = "#FFF";
+                ctx.fillText('残り時間 ' + (TIME_LIMIT - parseInt(current_time)), 10, 10);
+                ctx.fillText('スコア ' + point, 10, 30);
+                if (TIME_LIMIT - parseInt(current_time) <= 0) {
+                    bgm1.pause();
+                    window.setTimeout(result1, 1500);
+                    ctx.font = '80px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillStyle = "#FFF";
+                    ctx.fillText('GAME END', canvas.width / 2, canvas.height / 2);
+                    clearInterval(interval_id);
+                }
+            }
+            function result1() {
+                document.getElementById('screen').innerHTML = '<canvas id="startcanvas" width="600" height="600"></canvas>';
+                var canvas = document.getElementById('startcanvas');
+                const ctx = canvas.getContext('2d');
+                background.src = "10206601i.png";
+                ctx.drawImage(background, 150, 20, canvas.width / 2, background.height * canvas.width / background.width/ 2);
+                if (point < 99) {
+                    badresultMusic.play();
+                    ctx.font = '100px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillStyle = 'blue';
+                    ctx.fillText(point + '点', canvas.width / 2, 430);
+                } else if (point >= 100) {
+                    goodresultMusic1.play();
+                    ctx.font = '100px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillStyle = 'lime';
+                    ctx.fillText(point + '点‼', canvas.width / 2, 430);
+                }
+                ctx.font = '40px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillStyle = 'black';
+                ctx.fillText('Press Enter', canvas.width / 2, 500);
+            }
+            let interval_id = setInterval(updatecanvas, T * 1000);
+        }
+        function playdoraemon() {
+            document.getElementById('screen').innerHTML = '<canvas id="gamecanvas" width="600" height="600"></canvas>';
+            var canvas = document.getElementById('gamecanvas');
+            const ctx = canvas.getContext('2d');
+            bgm2.play();
+            bgm2.volume = 0.5;
+
+            document.addEventListener("keydown", keyDownHandler, false);
+            document.addEventListener("keyup", keyUpHandler, false);
+            let balls = [];
+            let doraemonx = [200, 200, 400, 400];
+            let doraemony = [200, 200, 400, 400];
+            let doraemonR = 15;
+            function ball(x, y, r, vx, vy) {
+                this.x = x;
+                this.y = y;
+                this.r = r;
+                this.vx = vy;
+                this.vy = vy;
+                this.appearance_time = current_time;
+            }
+            function keyDownHandler(e) {
+                if (e.key == "j") {
+                    rightPressed = true;
+                } else if (e.key == "f") {
+                    leftPressed = true;
+                }
+                if (e.code == 'Enter') {
+                    clearInterval(interval_id);
+                    badresultMusic.pause();
+                    goodresultMusic1.pause();
+                    bgm2.pause();
+                    window.setTimeout(menu, 500);
+                }
+            }
+            function keyUpHandler(e) {
+                if (e.key == "j") {
+                    rightPressed = false;
+                } else if (e.key == "f") {
+                    leftPressed = false;
+                }
+            }
+            function drawball() {
+                for (let i = 0; i < balls.length; i++) {
+                    ctx.beginPath();
+                    ctx.fillStyle = "Gold";
+                    ctx.arc(balls[i].x, balls[i].y, balls[i].r, 0, Math.PI * 2);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+            }
+            function drawdoraemon() {
+                var doraemon = new Image();
+                doraemon.src = "doraemon.png";
+                ctx.drawImage(doraemon, 180, 180, 30, 30);
+                ctx.drawImage(doraemon, 180, 380, 30, 30);
+                ctx.drawImage(doraemon, 380, 180, 30, 30);
+                ctx.drawImage(doraemon, 380, 380, 30, 30);
+            }
+            function drawPaddlef() {
+                ctx.beginPath();
+                ctx.fillStyle = "GreenYellow";
+                ctx.moveTo(paddlefX, paddleY + paddleHeight);
+                ctx.lineTo(paddlefX + paddleWidth * Math.cos(thetaf), paddleY + paddleHeight - paddleWidth * Math.sin(thetaf));
+                ctx.lineTo(paddlefX - paddleHeight * Math.sin(thetaf), paddleY);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+            }
+            function drawPaddlej() {
+                ctx.beginPath();
+                ctx.fillStyle = "GreenYellow";
+                ctx.moveTo(paddlejX, paddleY + paddleHeight);
+                ctx.lineTo(paddlejX + paddleWidth * Math.cos(thetaj), paddleY + paddleHeight - paddleWidth * Math.sin(thetaj));
+                ctx.lineTo(paddlejX + paddleHeight * Math.sin(thetaj), paddleY);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+            }
+            function drawWall() {
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.lineTo(wallWidth, 0);
+                ctx.lineTo(wallWidth, wallHeight);
+                ctx.lineTo(0, 250);
+                ctx.strokeStyle = "black";
+                ctx.lineWidth = 3;
+                ctx.stroke();
+                ctx.closePath();
+                ctx.beginPath();
+                ctx.moveTo(canvas.width, 0);
+                ctx.lineTo(canvas.width - wallWidth, 0);
+                ctx.lineTo(canvas.width - wallWidth, wallHeight);
+                ctx.lineTo(canvas.width, 250);
+                ctx.strokeStyle = "black";
+                ctx.lineWidth = 3;
+                ctx.stroke();
+                ctx.closePath();
+                ctx.beginPath();
+                ctx.moveTo(canvas.width, canvas.height);
+                ctx.lineTo(canvas.width - wallWidth, canvas.height);
+                ctx.lineTo(canvas.width - wallWidth, canvas.height - wallHeight);
+                ctx.lineTo(canvas.width, 350);
+                ctx.strokeStyle = "black";
+                ctx.lineWidth = 3;
+                ctx.stroke();
+                ctx.closePath();
+                ctx.beginPath();
+                ctx.moveTo(0, canvas.height);
+                ctx.lineTo(wallWidth, canvas.height);
+                ctx.lineTo(wallWidth, canvas.height - wallHeight);
+                ctx.lineTo(0, 350);
+                ctx.strokeStyle = "black";
+                ctx.lineWidth = 3;
+                ctx.stroke();
+                ctx.closePath();
+            }
+            function draw() {
+                for (let i = 0; i < balls.length; i++) {
+                        balls[i].x += balls[i].vx * T;
+                        balls[i].y += balls[i].vy * T + 1 / 2 * G * T * T;
+                        balls[i].vy += G * T;
+                    if (balls[i].x + R > canvas.width) {
+                        balls[i].x = canvas.width - R;
+                        balls[i].vx = -balls[i].vx;
+                    } if (balls[i].x - R <= 0) {
+                        balls[i].x = R;
+                        balls[i].vx = -balls[i].vx;
+                    } if (balls[i].y > 350 + balls[i].x - R) {   //四隅の壁の反射
+                        balls[i].y = 350 + balls[i].x - R;
+                        balls[i].vx = E * balls[i].vy;
+                        balls[i].vy = -E * balls[i].vy;
+                    } if (balls[i].y > 350 + canvas.height - balls[i].x - R) {
+                        balls[i].y = 350 + canvas.height - balls[i].x - R;
+                        balls[i].vx = -E * balls[i].vy;
+                        balls[i].vy = -E * balls[i].vy;
+                    } if (balls[i].y < 250 - balls[i].x + R) {
+                        balls[i].y = 250 - balls[i].x + R;
+                        balls[i].vx = -E * balls[i].vy;
+                        balls[i].vy = -E * balls[i].vy;
+                    } if (balls[i].y < 40 + balls[i].x - paddlejX + R) {
+                        balls[i].y = 40 + balls[i].x - paddlejX + R;
+                        balls[i].vx = E * balls[i].vy;
+                        balls[i].vy = -E * balls[i].vy;
+                    } if (leftPressed) {   //パドルの当たり判定、キー押したときのボールの反射など
+                        if (balls[i].y > 560 - balls[i].x + wallWidth - R) {
+                            balls[i].y = 560 - balls[i].x + wallWidth - R;
+                            balls[i].vy = -_E * balls[i].vy;
+                        } thetaf = Math.PI / 4;
+                    } else {
+                        thetaf = 0;
+                        if (balls[i].y > paddleY && balls[i].x > wallWidth && balls[i].x < paddleWidth + wallWidth) {
+                            balls[i].y = paddleY;
+                            balls[i].vx += 25;
+                        }
+                    } if (rightPressed) {
+                        if (balls[i].y > 560 - balls[i].x + wallWidth - R) {
+                            balls[i].y = 560 - balls[i].x + wallWidth - R;
+                            balls[i].vy = -_E * balls[i].vy;
+                        } thetaj = Math.PI * 3 / 4;
+                    } else {
+                        thetaj = Math.PI;
+                        if (balls[i].y > paddleY && balls[i].x < canvas.width - wallWidth && balls[i].x > canvas.width - paddleWidth - wallWidth) {
+                            balls[i].y = paddleY;
+                            balls[i].vx -= 25;
+                            balls[i].vy = -E * balls[i].vy;
+                        }
+                    }
+                    //ドラえもんの反射
+                    collision = R + doraemonR;
+                    for (let j = 0; j < doraemonx.length; j++) {
+                        for (let k = 0; k < doraemony.length; k++) {
+                            distance = Math.sqrt((balls[i].x - doraemonx[j]) ** 2 + (balls[i].y - doraemony[k]) ** 2);
+                            distancex = Math.sqrt((balls[i].x - doraemonx[j]) ** 2);
+                            distancey = Math.sqrt((balls[i].y - doraemony[k]) ** 2);
+                            if (distance < collision) {
+                                if (balls[i].x > doraemonx[j] - collision && balls[i].y > doraemony[k] - collision) {
+                                    balls[i].x = doraemonx[j] - distancex - 5;
+                                    balls[i].y = doraemony[k] - distancey - 5;
+                                    balls[i].vx = -balls[i].vy * E;
+                                    balls[i].vy = -balls[i].vx * E;
+                                } if (balls[i].x > doraemonx[j] - collision && balls[i].y < doraemony[k] + collision) {
+                                    balls[i].x = doraemonx[j] - distancex - 5;
+                                    balls[i].y = doraemony[k] + distancey + 5;
+                                    balls[i].vx = balls[i].vy * E;
+                                    balls[i].vy = -balls[i].vx * E;
+                                } if (balls[i].x < doraemonx[j] + collision && balls[i].y < doraemony[k] + collision) {
+                                    balls[i].x = doraemonx[j] + distancex + 5;
+                                    balls[i].y = doraemony[k] + distancey + 5;
+                                    balls[i].vx = -balls[i].vy * E;
+                                    balls[i].vy = balls[i].vx * E;
+                                } if (balls[i].x < doraemonx[j] + collision && balls[i].y > doraemony[k] - collision) {
+                                    balls[i].x = doraemonx[j] + distancex + 5;
+                                    balls[i].y = doraemony[k] - distancey - 5;
+                                    balls[i].vx = -balls[i].vy * E;
+                                    balls[i].vy = balls[i].vx * E;
+                                }
+                                point = point + 5;
+                                doraemonMusic.play();
+                            }
+                        }
+                    }
+                }
+            }
+            let current_time = 0;
+            let point = 0;
+            let frame = 0;
+            const TIME_LIMIT = 30;
+
+            function updatecanvas() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                drawball();
+                drawdoraemon();
+                drawPaddlef();
+                drawPaddlej();
+                drawWall();
+                draw();
+                current_time += T;
+                frame++;
+                if (frame > 10) {
+                    if (Math.random() <= 0.05) {
+                    frame = 0;
+                        balls.push(new ball(canvas.width / 2, canvas.height / 2 + 16, R, (0.5 - Math.random()) * 2000, (0.7 - Math.random()) * 1200, current_time));
+                    }
+                }
+                ctx.font = '24px sans-serif';
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'top';
+                ctx.fillStyle = "#FFF";
+                ctx.fillText('残り時間 ' + (TIME_LIMIT - parseInt(current_time)), 10, 10);
+                ctx.fillText('スコア ' + point, 10, 30);
+                if (TIME_LIMIT - parseInt(current_time) <= 0) {
+                    bgm2.pause();
+                    window.setTimeout(result2, 1500);
+                    ctx.font = '80px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillStyle = "#FFF";
+                    ctx.fillText('GAME END', canvas.width / 2, canvas.height / 2);
+                    clearInterval(interval_id);
+                }
+            }
+            function result2() {
+                document.getElementById('screen').innerHTML = '<canvas id="startcanvas" width="600" height="600"></canvas>';
+                var canvas = document.getElementById('startcanvas');
+                const ctx = canvas.getContext('2d');
+                background.src = "10206601i.png";
+                ctx.drawImage(background, 150, 20, canvas.width / 2, background.height * canvas.width / background.width/ 2);
+                if (point < 99) {
+                    badresultMusic.play();
+                    ctx.font = '100px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillStyle = 'blue';
+                    ctx.fillText(point + '点', canvas.width / 2, 430);
+                } else if (point >= 100) {
+                    goodresultMusic2.play();
+                    ctx.font = '100px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillStyle = 'lime';
+                    ctx.fillText(point + '点‼', canvas.width / 2, 430);
+                }
+                ctx.font = '40px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillStyle = 'black';
+                ctx.fillText('Press Enter', canvas.width / 2, 500);
+            }
+            let interval_id = setInterval(updatecanvas, T * 1000);
+        }
+        function playsurvival() {
+            document.getElementById('screen').innerHTML = '<canvas id="gamecanvas" width="600" height="600"></canvas>';
+            var canvas = document.getElementById('gamecanvas');
+            const ctx = canvas.getContext('2d');
+            bgm3.play();
+
+            document.addEventListener("keydown", keyDownHandler, false);
+            document.addEventListener("keyup", keyUpHandler, false);
+            let balls = [];
+            let doraemonx = [200, 200, 400, 400];
+            let doraemony = [200, 400, 200, 400];
+            let doraemonR = 20;
+            function ball(x, y, r, vx, vy) {
+                this.x = x;
+                this.y = y;
+                this.r = r;
+                this.vx = vy;
+                this.vy = vy;
+                this.appearance_time = current_time;
+            }
+            function keyDownHandler(e) {
+                if (e.key == "j") {
+                    rightPressed = true;
+                } else if (e.key == "f") {
+                    leftPressed = true;
+                }
+                if (e.code == 'Enter') {
+                    clearInterval(interval_id);
+                    badresultMusic.pause();
+                    goodresultMusic1.pause();
+                    bgm3.pause();
+                    window.setTimeout(menu, 500);
+                }
+            }
+            function keyUpHandler(e) {
+                if (e.key == "j") {
+                    rightPressed = false;
+                } else if (e.key == "f") {
+                    leftPressed = false;
+                }
+            }
+            function drawball() {
+                for (let i = 0; i < balls.length; i++) {
+                    ctx.beginPath();
+                    ctx.fillStyle = "Gold";
+                    ctx.arc(balls[i].x, balls[i].y, balls[i].r, 0, Math.PI * 2);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+            }
+            function drawdoraemon() {
+                var doraemon = new Image();
+                doraemon.src = "doraemon.png";
+                ctx.drawImage(doraemon, 180, 180, 40, 40);
+                ctx.drawImage(doraemon, 180, 380, 40, 40);
+                ctx.drawImage(doraemon, 380, 180, 40, 40);
+                ctx.drawImage(doraemon, 380, 380, 40, 40);
+            }
+            function drawPaddlef() {
+                ctx.beginPath();
+                ctx.fillStyle = "GreenYellow";
+                ctx.moveTo(paddlefX, paddleY + paddleHeight);
+                ctx.lineTo(paddlefX + paddleWidth * Math.cos(thetaf), paddleY + paddleHeight - paddleWidth * Math.sin(thetaf));
+                ctx.lineTo(paddlefX - paddleHeight * Math.sin(thetaf), paddleY);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+            }
+            function drawPaddlej() {
+                ctx.beginPath();
+                ctx.fillStyle = "GreenYellow";
+                ctx.moveTo(paddlejX, paddleY + paddleHeight);
+                ctx.lineTo(paddlejX + paddleWidth * Math.cos(thetaj), paddleY + paddleHeight - paddleWidth * Math.sin(thetaj));
+                ctx.lineTo(paddlejX + paddleHeight * Math.sin(thetaj), paddleY);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+            }
+            function drawWall() {
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.lineTo(wallWidth, 0);
+                ctx.lineTo(wallWidth, wallHeight);
+                ctx.lineTo(0, 250);
+                ctx.strokeStyle = "black";
+                ctx.lineWidth = 3;
+                ctx.stroke();
+                ctx.closePath();
+                ctx.beginPath();
+                ctx.moveTo(canvas.width, 0);
+                ctx.lineTo(canvas.width - wallWidth, 0);
+                ctx.lineTo(canvas.width - wallWidth, wallHeight);
+                ctx.lineTo(canvas.width, 250);
+                ctx.strokeStyle = "black";
+                ctx.lineWidth = 3;
+                ctx.stroke();
+                ctx.closePath();
+                ctx.beginPath();
+                ctx.moveTo(canvas.width, canvas.height);
+                ctx.lineTo(canvas.width - wallWidth, canvas.height);
+                ctx.lineTo(canvas.width - wallWidth, canvas.height - wallHeight);
+                ctx.lineTo(canvas.width, 350);
+                ctx.strokeStyle = "black";
+                ctx.lineWidth = 3;
+                ctx.stroke();
+                ctx.closePath();
+                ctx.beginPath();
+                ctx.moveTo(0, canvas.height);
+                ctx.lineTo(wallWidth, canvas.height);
+                ctx.lineTo(wallWidth, canvas.height - wallHeight);
+                ctx.lineTo(0, 350);
+                ctx.strokeStyle = "black";
+                ctx.lineWidth = 3;
+                ctx.stroke();
+                ctx.closePath();
+            }
+            function draw() {
+                for (let i = 0; i < balls.length; i++) {
+                    balls[i].x += balls[i].vx * T;
+                        balls[i].y += balls[i].vy * T + 1 / 2 * G * T * T;
+                        balls[i].vy += G * T;
+                    if (balls[i].y < R) {
+                        balls.splice(i, 1);
+                        point = point + 10;
+                        goalMusic1.pause();
+                        goalMusic1.play();
+                    } else if (balls[i].y < 100) {
+                        balls[i].y += balls[i].vy * T + 1 / 2 * -G * T * T;
+                        balls[i].vy += -G * T;
+                    } if (balls[i].y >= canvas.height) {
+                        bgm3.pause();
+                        window.setTimeout(result3, 1500);
+                        ctx.font = '80px sans-serif';
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillStyle = "#FFF";
+                        ctx.fillText('GAME END', canvas.width / 2, canvas.height / 2);
+                        clearInterval(interval_id);
+                    } if (balls[i].x + R >= canvas.width) {
+                        balls[i].x = canvas.width - R;
+                        balls[i].vx = -balls[i].vx;
+                    } if (balls[i].x - R <= 0) {
+                        balls[i].x = R;
+                        balls[i].vx = -balls[i].vx;
+                    } if (balls[i].y > 350 + balls[i].x - R) {   //四隅の壁の反射
+                        balls[i].y = 350 + balls[i].x - R;
+                        balls[i].vx = E * balls[i].vy;
+                        balls[i].vy = -E * balls[i].vy;
+                    } if (balls[i].y > 350 + canvas.height - balls[i].x - R) {
+                        balls[i].y = 350 + canvas.height - balls[i].x - R;
+                        balls[i].vx = -E * balls[i].vy;
+                        balls[i].vy = -E * balls[i].vy;
+                    } if (balls[i].y < 250 - balls[i].x + R) {
+                        balls[i].y = 250 - balls[i].x + R;
+                        balls[i].vx = -E * balls[i].vy;
+                        balls[i].vy = -E * balls[i].vy;
+                    } if (balls[i].y < 40 + balls[i].x - paddlejX + R) {
+                        balls[i].y = 40 + balls[i].x - paddlejX + R;
+                        balls[i].vx = E * balls[i].vy;
+                        balls[i].vy = -E * balls[i].vy;
+                    } if (leftPressed) {   //パドルの当たり判定、キー押したときのボールの反射など
+                        if (balls[i].y > 560 - balls[i].x + wallWidth - R) {
+                            balls[i].y = 560 - balls[i].x + wallWidth - R;
+                            balls[i].vy = -_E * balls[i].vy;
+                        } thetaf = Math.PI / 4;
+                    } else {
+                        thetaf = 0;
+                        if (balls[i].y > paddleY && balls[i].x > wallWidth && balls[i].x < paddleWidth + wallWidth) {
+                            balls[i].y = paddleY;
+                            balls[i].vx += 25;
+                        }
+                    } if (rightPressed) {
+                        if (balls[i].y > 560 - balls[i].x + wallWidth - R) {
+                            balls[i].y = 560 - balls[i].x + wallWidth - R;
+                            balls[i].vy = -_E * balls[i].vy;
+                        } thetaj = Math.PI * 3 / 4;
+                    } else {
+                        thetaj = Math.PI;
+                        if (balls[i].y > paddleY && balls[i].x < canvas.width - wallWidth && balls[i].x > canvas.width - paddleWidth - wallWidth) {
+                            balls[i].y = paddleY;
+                            balls[i].vx -= 25;
+                            balls[i].vy = -E * balls[i].vy;
+                        }
+                    }
+                    //ドラえもんの反射
+                    collision = R + doraemonR;
+                    for (let j = 0; j < doraemonx.length; j++) {
+                        for (let k = 0; k < doraemony.length; k++) {
+                            distance = Math.sqrt((balls[i].x - doraemonx[j]) ** 2 + (balls[i].y - doraemony[k]) ** 2);
+                            distancex = Math.sqrt((balls[i].x - doraemonx[j]) ** 2);
+                            distancey = Math.sqrt((balls[i].y - doraemony[k]) ** 2);
+                            if (distance < collision) {
+                                if (balls[i].x > doraemonx[j] - collision && balls[i].y > doraemony[k] - collision) {
+                                    balls[i].x = doraemonx[j] - distancex - 5;
+                                    balls[i].y = doraemony[k] - distancey - 5;
+                                    balls[i].vx = -balls[i].vy * E;
+                                    balls[i].vy = -balls[i].vx * E;
+                                } if (balls[i].x > doraemonx[j] - collision && balls[i].y < doraemony[k] + collision) {
+                                    balls[i].x = doraemonx[j] - distancex - 5;
+                                    balls[i].y = doraemony[k] + distancey + 5;
+                                    balls[i].vx = balls[i].vy * E;
+                                    balls[i].vy = -balls[i].vx * E;
+                                } if (balls[i].x < doraemonx[j] + collision && balls[i].y < doraemony[k] + collision) {
+                                    balls[i].x = doraemonx[j] + distancex + 5;
+                                    balls[i].y = doraemony[k] + distancey + 5;
+                                    balls[i].vx = -balls[i].vy * E;
+                                    balls[i].vy = balls[i].vx * E;
+                                } if (balls[i].x < doraemonx[j] + collision && balls[i].y > doraemony[k] - collision) {
+                                    balls[i].x = doraemonx[j] + distancex + 5;
+                                    balls[i].y = doraemony[k] - distancey - 5;
+                                    balls[i].vx = -balls[i].vy * E;
+                                    balls[i].vy = balls[i].vx * E;
+                                }
+                                point = point + 5;
+                                doraemonMusic.play();
+                            }
+                        }
+                    }
+                }
+            }
+            let current_time = 0;
+            let point = 0;
+            let frame = 0;
+
+            function updatecanvas() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                drawball();
+                drawdoraemon();
+                drawPaddlef();
+                drawPaddlej();
+                drawWall();
+                draw();
+                current_time += T;
+                frame++;
+                if (frame > 15) {
+                    if (Math.random() > 0 && Math.random() <= 0.9) {
+                        frame = 0;
+                        balls.push(new ball(canvas.width / 2, canvas.height / 2 + 16, R, (0.5 - Math.random()) * 2000, (0.7 - Math.random()) * 1200, current_time));
+                    }
+                }
+                ctx.font = '24px sans-serif';
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'top';
+                ctx.fillStyle = "#FFF";
+                ctx.fillText('スコア ' + point, 10, 30);
+            }
+            function result3() {
+                document.getElementById('screen').innerHTML = '<canvas id="startcanvas" width="600" height="600"></canvas>';
+                var canvas = document.getElementById('startcanvas');
+                const ctx = canvas.getContext('2d');
+                background.src = "10206601i.png";
+                ctx.drawImage(background, 150, 20, canvas.width / 2, background.height * canvas.width / background.width/ 2);
+                if (point < 99) {
+                    badresultMusic.play();
+                    ctx.font = '100px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillStyle = 'blue';
+                    ctx.fillText(point + '点', canvas.width / 2, 430);
+                } else if (point >= 100) {
+                    goodresultMusic3.play();
+                    ctx.font = '100px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillStyle = 'lime';
+                    ctx.fillText(point + '点‼', canvas.width / 2, 430);
+                }
+                ctx.font = '40px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillStyle = 'black';
+                ctx.fillText('Press Enter', canvas.width / 2, 500);
+            }
+            let interval_id = setInterval(updatecanvas, T * 1000);
+        }        
+    </script>
+</body>
+
+</html>
